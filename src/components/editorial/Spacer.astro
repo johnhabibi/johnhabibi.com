@@ -1,0 +1,5 @@
+---
+interface Props { size?: 'small' | 'medium' | 'large' }
+const { size = 'medium' } = Astro.props;
+---
+<div class={`editorial-spacer editorial-spacer--${size}`} aria-hidden="true"></div>

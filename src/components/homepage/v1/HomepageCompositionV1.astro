@@ -1,0 +1,61 @@
+---
+import type { HomepageComposition } from '../../../lib/types';
+
+interface Props {
+  composition: HomepageComposition;
+  snapshotId?: string;
+}
+
+const { composition, snapshotId } = Astro.props;
+const { feature, supporting } = composition;
+---
+
+<div
+  class={`composition composition--${composition.family} composition--texture-${composition.texture}`}
+  data-composition-seed={composition.seed}
+  data-homepage-snapshot={snapshotId}
+  data-renderer-version="1.0.0"
+>
+  <article class="feature">
+    <p class="eyebrow">Current work · {feature.type}</p>
+    <h1><a href={`/work/${feature.slug}/`}>{feature.title}</a></h1>
+    <p>{feature.summary}</p>
+  </article>
+
+  {supporting.length > 0 && (
+    <section class="supporting" aria-label="Other work in this composition">
+      {supporting.map(({ piece, role, scale, overlap }) => (
+        <article class={`support support--${role} support--${scale} support--overlap-${overlap}`}>
+          <p class="eyebrow">{piece.type}</p>
+          <h2><a href={`/work/${piece.slug}/`}>{piece.title}</a></h2>
+          {role !== 'reference' && <p>{piece.summary}</p>}
+        </article>
+      ))}
+    </section>
+  )}
+</div>
+
+<style>
+  .composition { padding: clamp(4rem, 8vw, 9rem) var(--gutter); }
+  .feature { min-height: 62vh; display: grid; align-content: center; }
+  .feature > p:last-child { max-width: 42ch; margin-top: 2rem; color: var(--muted); }
+  .feature h1 a, .support h2 a { text-decoration: none; }
+  .feature h1 a:hover, .support h2 a:hover { text-decoration: underline; }
+
+  .supporting {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 5rem);
+    padding-top: 8rem;
+  }
+  .support { grid-column: span 4; align-self: start; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .support--large { grid-column: span 7; }
+  .support--small { grid-column: span 3; }
+  .support h2 { max-width: 20ch; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.75rem, 3vw, 3.75rem); font-weight: 400; line-height: 1; }
+  .support p:last-child { max-width: 38ch; color: var(--muted); }
+
+  @media (max-width: 48rem) {
+    .supporting { display: block; padding-top: 4rem; }
+    .support { margin-top: 3rem; }
+  }
+</style>

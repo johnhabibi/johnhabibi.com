@@ -1,0 +1,23 @@
+---
+import { render } from 'astro:content';
+import PieceLayout from '../../../layouts/PieceLayout.astro';
+import { getPublishedPieces, type PieceEntry } from '../../../lib/pieces';
+
+export async function getStaticPaths() {
+  const pieces = await getPublishedPieces();
+  return pieces
+    .filter((piece) => piece.data.accessibility.plain_view || piece.data.presentation.level === 'experimental')
+    .map((piece) => ({
+      params: { slug: piece.data.slug },
+      props: { piece },
+    }));
+}
+
+interface Props { piece: PieceEntry }
+const { piece } = Astro.props;
+const { Content } = await render(piece);
+---
+
+<PieceLayout piece={piece} plain>
+  <Content />
+</PieceLayout>

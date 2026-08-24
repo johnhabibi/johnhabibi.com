@@ -1,0 +1,42 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { formatPublicationDate, type PieceEntry } from '../lib/pieces';
+
+interface Props {
+  piece: PieceEntry;
+  plain?: boolean;
+}
+
+const { piece, plain = false } = Astro.props;
+const { data } = piece;
+const dominantMedia = data.media.find((item) => item.src === data.presentation.dominant_media) ?? data.media[0];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  canonicalPath={`/work/${data.slug}/`}
+  image={dominantMedia?.kind === 'image' ? dominantMedia.src : undefined}
+  article={{ publishedAt: data.published_at, updatedAt: data.updated_at }}
+>
+  <article class:list={['piece', { 'piece--plain': plain }]}>
+    <header class="piece__header">
+      <p class="piece__kind">{data.type}</p>
+      <h1>{data.title}</h1>
+      {data.subtitle && <p class="piece__subtitle">{data.subtitle}</p>}
+      <p class="piece__byline">
+        By {data.authors.join(', ')} · <time datetime={data.published_at.toISOString()}>{formatPublicationDate(data.published_at)}</time>
+      </p>
+      {!plain && data.accessibility.plain_view && (
+        <a class="plain-view-link" href={`/work/${data.slug}/plain/`}>Read the plain version</a>
+      )}
+      {plain && <a class="plain-view-link" href={`/work/${data.slug}/`}>Return to the canonical presentation</a>}
+    </header>
+    {data.accessibility.content_warning && (
+      <p class="content-warning"><strong>Content note:</strong> {data.accessibility.content_warning}</p>
+    )}
+    <div class="piece__body">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>

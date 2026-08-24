@@ -1,0 +1,39 @@
+---
+import HomeComposition from '../../../components/HomeComposition.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getHomepageStates, snapshotToComposition, type HomepageStateEntry } from '../../../lib/homepage-states';
+
+export async function getStaticPaths() {
+  const states = await getHomepageStates();
+  return states.map((state) => ({
+    params: { snapshot: state.data.snapshotId },
+    props: { state },
+  }));
+}
+
+interface Props { state: HomepageStateEntry }
+const { state } = Astro.props;
+const composition = snapshotToComposition(state.data);
+const publishedAt = new Date(state.data.release.publishedAt);
+---
+
+<BaseLayout
+  title={`Homepage state: ${state.data.composition.feature.title}`}
+  description={`The immutable homepage state created for ${state.data.composition.feature.title}.`}
+  canonicalPath={`/home/archive/${state.data.snapshotId}/`}
+>
+  <header class="historical-state-notice">
+    <p class="eyebrow">Immutable homepage state</p>
+    <p>
+      This composition was released on
+      <time datetime={state.data.release.publishedAt}>
+        {publishedAt.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}
+      </time>.
+    </p>
+  </header>
+  <HomeComposition
+    composition={composition}
+    snapshotId={state.data.snapshotId}
+    rendererVersion={state.data.rendererVersion}
+  />
+</BaseLayout>

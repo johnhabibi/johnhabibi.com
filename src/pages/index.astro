@@ -1,0 +1,24 @@
+---
+import HomeComposition from '../components/HomeComposition.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCurrentHomepageState, snapshotToComposition } from '../lib/homepage-states';
+
+const state = await getCurrentHomepageState();
+const composition = state ? snapshotToComposition(state.data) : null;
+---
+
+<BaseLayout>
+  {composition ? (
+    <HomeComposition
+      composition={composition}
+      snapshotId={state?.data.snapshotId}
+      rendererVersion={state?.data.rendererVersion ?? '1.0.0'}
+    />
+  ) : (
+    <section class="empty-state" aria-labelledby="empty-title">
+      <p class="eyebrow">JohnHabibi.com</p>
+      <h1 id="empty-title">The publication is being composed.</h1>
+      <p>The first work will appear here when it is published.</p>
+    </section>
+  )}
+</BaseLayout>

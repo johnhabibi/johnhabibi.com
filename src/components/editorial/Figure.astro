@@ -1,0 +1,22 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+  credit?: string;
+  width?: number;
+  height?: number;
+  loading?: 'eager' | 'lazy';
+}
+
+const { src, alt, caption, credit, width, height, loading = 'lazy' } = Astro.props;
+---
+
+<figure>
+  <img src={src} alt={alt} width={width} height={height} loading={loading} decoding="async" />
+  {(caption || credit) && (
+    <figcaption>
+      {caption}{caption && credit && ' · '}{credit && <span>{credit}</span>}
+    </figcaption>
+  )}
+</figure>

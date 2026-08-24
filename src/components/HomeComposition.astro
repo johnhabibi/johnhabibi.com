@@ -1,0 +1,15 @@
+---
+import HomepageCompositionV1 from './homepage/v1/HomepageCompositionV1.astro';
+import type { HomepageComposition } from '../lib/types';
+
+interface Props {
+  composition: HomepageComposition;
+  snapshotId?: string;
+  rendererVersion: string;
+}
+
+const { composition, snapshotId, rendererVersion } = Astro.props;
+if (rendererVersion !== '1.0.0') throw new Error(`Unsupported homepage renderer version: ${rendererVersion}`);
+---
+
+<HomepageCompositionV1 composition={composition} snapshotId={snapshotId} />

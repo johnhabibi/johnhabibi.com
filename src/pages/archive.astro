@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatPublicationDate, getPublishedPieces } from '../lib/pieces';
+
+const pieces = await getPublishedPieces();
+---
+
+<BaseLayout title="Index" description="A chronological index of work by John Habibi." canonicalPath="/archive/">
+  <section class="archive" aria-labelledby="archive-title">
+    <header>
+      <p class="eyebrow">Chronological record</p>
+      <h1 id="archive-title">Index</h1>
+    </header>
+    {pieces.length > 0 ? (
+      <ol class="archive-list">
+        {pieces.map((piece) => (
+          <li>
+            <a href={`/work/${piece.data.slug}/`}>{piece.data.title}</a>
+            <span>{piece.data.type}</span>
+            <time datetime={piece.data.published_at.toISOString()}>{formatPublicationDate(piece.data.published_at)}</time>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p>No work has been published yet.</p>
+    )}
+  </section>
+</BaseLayout>
